@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+
+<body>
+    <main>
+        <section>
+            <div class="container">
+                <div class="h-screen flex justify-center items-center">
+                    <div class="input-form">
+                        <div class="flex justify-center items-center flex-col">
+                            <span id="result" class="display"></span>
+                            <p class="message" id="message"></p>
+                        </div>
+                        <div class="user-input">
+                            <label for="input">Enter any number (1 - 100)</label>
+                            <input type="number" id="input">
+                        </div>
+                        <div>
+                            <button id="submit-btn">
+                                Guess
+                            </button>
+                            <button id="reset-btn">
+                                Reset
+                                🔄️
+                            </button>
+                        </div>
+                        <div class="display-guesses">
+                            <h6>Previous Guesses</h6>
+                            <div class="row" id="guess-data"></div>
+                        </div>
+                        <div>
+                            <span>Number of Attempts:</span>
+                            <span id="attempt">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let submitBtn = document.getElementById("submit-btn");
+        let resetBtn = document.getElementById("reset-btn");
+        let displayResult = document.getElementById("result");
+        let userInput = document.getElementById("input");
+        let displayGuesses = document.getElementById("guess-data");
+        let message = document.getElementById("message");
+        let displayAttempt = document.getElementById("attempt");
+        let previousGuesses = JSON.parse(localStorage.getItem("guesses")) || [];
+        let count = 0;
+        console.log(previousGuesses)
+        submitBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            if (parseInt(userInput.value.trim()) >= 1 && parseInt(userInput.value.trim()) <= 100) {
+                previousGuesses.push(parseInt(userInput.value));
+                localStorage.setItem("guesses", JSON.stringify(previousGuesses));
+                let ogNum = Math.floor((Math.random() * 100)) + 1;
+                count++;
+                displayAttempt.innerHTML = count;
+                message.classList.remove("text-green")
+                displayResult.innerHTML = ogNum;
+                if (ogNum > userInput.value) {
+                    message.innerHTML = "Too High...!";
+                }
+                if (ogNum < userInput.value) {
+                    message.innerHTML = "Too low...!";
+                }
+                if (ogNum == userInput.value) {
+                    message.classList.add("text-green")
+                    message.innerHTML = "Yuup! correct...!";
+                }
+            } else {
+                window.alert("number should be from 1 to 100")
+            }
+            userInput.value = "";
+            displayGuesses.innerHTML = "";
+            previousGuesses.forEach((data, idx) => {
+                displayGuesses.innerHTML += `<span class="number">${data}</span>`
+            });
+        })
+        resetBtn.addEventListener("click", () => {
+            previousGuesses = [];
+            localStorage.setItem("guesses", JSON.stringify(previousGuesses));
+            displayGuesses.innerHTML = "";
+            displayResult.innerHTML = "";
+            count = 0;
+            displayAttempt.innerHTML = count;
+        })
+    </script>
+</body>
+
+</html>
